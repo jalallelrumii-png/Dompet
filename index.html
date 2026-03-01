@@ -1,0 +1,1510 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#08080A">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Dompetku">
+<link rel="manifest" href="manifest.json">
+<title>Dompetku</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Color+Emoji&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.0/chart.umd.min.js"></script>
+<style>
+/* ─────────────── TOKENS ─────────────── */
+:root {
+  --ink:    #08080A;
+  --ink1:   #111115;
+  --ink2:   #18181D;
+  --ink3:   #222228;
+  --ink4:   #2C2C34;
+  --ink5:   #38383F;
+  --glass:  rgba(255,255,255,.055);
+  --glass2: rgba(255,255,255,.09);
+  --edge:   rgba(255,255,255,.07);
+  --edge2:  rgba(255,255,255,.13);
+  --snow:   #FFFFFF;
+  --snow2:  rgba(255,255,255,.65);
+  --snow3:  rgba(255,255,255,.3);
+  --snow4:  rgba(255,255,255,.12);
+  --lime:   #AAFF4D;
+  --lime-d: rgba(170,255,77,.14);
+  --lime-e: rgba(170,255,77,.22);
+  --mint:   #34D399;
+  --sky:    #38BDF8;
+  --violet: #A78BFA;
+  --rose:   #FB7185;
+  --amber:  #FBB040;
+  --danger: #FF453A;
+  --ok:     #30D158;
+  --r-sm:   10px;
+  --r-md:   16px;
+  --r-lg:   22px;
+  --r-xl:   28px;
+  --r-2xl:  36px;
+}
+
+/* ─────────────── RESET ─────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; overflow: hidden; }
+body {
+  font-family: 'Sora', sans-serif;
+  background: var(--ink);
+  color: var(--snow);
+  display: flex;
+  flex-direction: column;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overscroll-behavior: none;
+}
+::-webkit-scrollbar { display: none; }
+* { scrollbar-width: none; -webkit-tap-highlight-color: transparent; }
+.emoji { font-family: 'Noto Color Emoji','Apple Color Emoji','Segoe UI Emoji', sans-serif; font-style: normal; }
+
+/* ─────────────── APP SHELL ─────────────── */
+#app { flex: 1; display: flex; flex-direction: column; overflow: hidden; position: relative; }
+
+.screens { flex: 1; position: relative; overflow: hidden; }
+
+.scr {
+  position: absolute; inset: 0;
+  overflow-y: auto; overflow-x: hidden;
+  padding-bottom: 108px;
+  display: none;
+  -webkit-overflow-scrolling: touch;
+}
+.scr.on {
+  display: block;
+  animation: fadeUp .3s cubic-bezier(.22,1,.36,1) both;
+}
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+/* ─────────────── TAB BAR ─────────────── */
+.tabbar {
+  flex-shrink: 0;
+  background: rgba(8,8,10,.82);
+  backdrop-filter: saturate(180%) blur(36px);
+  -webkit-backdrop-filter: saturate(180%) blur(36px);
+  border-top: .5px solid var(--edge);
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  padding: 10px 0 max(22px, env(safe-area-inset-bottom));
+  position: relative;
+  z-index: 100;
+}
+.tab {
+  flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px;
+  background: none; border: none; color: var(--snow4); cursor: pointer;
+  font-size: 11px; font-weight: 600; font-family: 'Sora', sans-serif;
+  padding: 4px 0; transition: color .2s;
+  letter-spacing: -.2px;
+}
+.tab i { font-size: 22px; }
+.tab.on { color: var(--lime); }
+.tab:active { opacity: .6; transform: scale(.9); }
+.fab-tab { position: relative; top: -6px; }
+.fab {
+  width: 52px; height: 52px; border-radius: 17px;
+  background: var(--lime); border: none; cursor: pointer;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 28px; font-weight: 300; color: #000;
+  box-shadow: 0 8px 30px rgba(170,255,77,.45), 0 2px 8px rgba(0,0,0,.5);
+  transition: all .18s;
+  font-family: 'Sora', sans-serif;
+}
+.fab:active { transform: scale(.85); }
+
+/* ─────────────── TOP BAR ─────────────── */
+.topbar {
+  position: sticky; top: 0; z-index: 50;
+  padding: 14px 20px 13px;
+  background: rgba(8,8,10,.78);
+  backdrop-filter: saturate(180%) blur(32px);
+  -webkit-backdrop-filter: saturate(180%) blur(32px);
+  border-bottom: .5px solid var(--edge);
+  display: flex; align-items: center; justify-content: space-between;
+}
+.wordmark { display: flex; align-items: center; gap: 10px; }
+.wm-icon {
+  width: 30px; height: 30px; border-radius: 8px;
+  background: var(--lime); display: flex; align-items: center; justify-content: center;
+  font-weight: 900; font-size: 12px; color: #000; letter-spacing: -.5px;
+}
+.wm-name { font-weight: 800; font-size: 17px; letter-spacing: -.5px; }
+.wm-tag {
+  font-size: 9px; font-weight: 700; padding: 2px 7px;
+  background: var(--lime-d); color: var(--lime);
+  border: 1px solid var(--lime-e); border-radius: 20px; margin-left: 2px;
+  letter-spacing: .3px;
+}
+.tb-right { display: flex; gap: 8px; }
+.tb-btn {
+  width: 32px; height: 32px; border-radius: 10px;
+  background: var(--glass); border: 1px solid var(--edge);
+  color: var(--snow3); display: flex; align-items: center; justify-content: center;
+  cursor: pointer; font-size: 13px; position: relative; transition: all .15s;
+}
+.tb-btn:active { background: var(--glass2); transform: scale(.88); }
+.dot { position: absolute; top: 5px; right: 5px; width: 7px; height: 7px; border-radius: 50%; background: var(--rose); border: 1.5px solid var(--ink); display: none; }
+
+/* ─────────────── HERO BALANCE ─────────────── */
+.hero-wrap { padding: 24px 20px 0; }
+.hero-eyebrow { font-size: 11px; font-weight: 600; letter-spacing: 1.5px; color: var(--snow3); text-transform: uppercase; margin-bottom: 6px; }
+.hero-bal {
+  font-size: clamp(38px, 10vw, 52px);
+  font-weight: 900;
+  letter-spacing: -2.5px;
+  line-height: 1;
+  margin-bottom: 10px;
+}
+.hero-bal .prefix { font-size: .42em; font-weight: 600; color: var(--snow3); vertical-align: .12em; margin-right: 2px; }
+.hero-change { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; padding: 5px 12px; border-radius: 20px; }
+.hero-change.up { background: rgba(48,209,88,.12); color: var(--ok); }
+.hero-change.dn { background: rgba(255,69,58,.12); color: var(--danger); }
+.hero-change.nu { background: var(--glass); color: var(--snow3); }
+
+/* ─────────────── PILL STATS ─────────────── */
+.pill-row { display: flex; gap: 10px; padding: 18px 20px 0; }
+.pill-stat {
+  flex: 1;
+  background: var(--glass);
+  border: 1px solid var(--edge);
+  border-radius: var(--r-lg);
+  padding: 14px 14px;
+}
+.ps-label { font-size: 10px; font-weight: 600; color: var(--snow3); letter-spacing: .5px; text-transform: uppercase; margin-bottom: 6px; }
+.ps-val { font-size: 16px; font-weight: 800; letter-spacing: -.5px; }
+
+/* ─────────────── SECTION HEADING ─────────────── */
+.sh { display: flex; align-items: center; justify-content: space-between; padding: 22px 20px 12px; }
+.sh-title { font-size: 18px; font-weight: 800; letter-spacing: -.5px; }
+.sh-action { font-size: 13px; font-weight: 700; color: var(--lime); cursor: pointer; letter-spacing: -.2px; }
+
+/* ─────────────── CARD ─────────────── */
+.card {
+  background: var(--glass);
+  border: 1px solid var(--edge);
+  border-radius: var(--r-xl);
+  overflow: hidden;
+}
+.card-p { padding: 18px; }
+
+/* ─────────────── ACCOUNT SCROLL ─────────────── */
+.acc-reel { display: flex; gap: 12px; overflow-x: auto; padding: 0 20px 4px; }
+.acc-tile {
+  flex-shrink: 0; width: 180px;
+  border-radius: var(--r-xl);
+  padding: 18px 16px;
+  position: relative; overflow: hidden;
+  cursor: pointer; transition: transform .18s;
+  min-height: 105px;
+}
+.acc-tile:active { transform: scale(.95); }
+.acc-tile.lime  { background: linear-gradient(135deg,#0E1A00,#1D3300); border: 1px solid rgba(170,255,77,.18); }
+.acc-tile.sky   { background: linear-gradient(135deg,#001624,#002E4A); border: 1px solid rgba(56,189,248,.18); }
+.acc-tile.violet{ background: linear-gradient(135deg,#0F0A1F,#1E1040); border: 1px solid rgba(167,139,250,.18); }
+.acc-tile.amber { background: linear-gradient(135deg,#1A0E00,#302000); border: 1px solid rgba(251,176,64,.18); }
+.acc-tile-type  { font-size: 10px; font-weight: 700; letter-spacing: 1.5px; opacity: .4; text-transform: uppercase; margin-bottom: 8px; }
+.acc-tile-bal   { font-size: 19px; font-weight: 900; letter-spacing: -.6px; }
+.acc-tile-name  { font-size: 11px; color: rgba(255,255,255,.45); margin-top: 4px; }
+.acc-tile-ico   { position: absolute; right: 12px; top: 12px; font-size: 28px; opacity: .2; }
+.acc-tile-add {
+  flex-shrink: 0; width: 130px; min-height: 105px;
+  border: 1.5px dashed var(--edge2);
+  border-radius: var(--r-xl);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 8px; cursor: pointer; color: var(--snow4); transition: all .15s;
+}
+.acc-tile-add:active { background: var(--glass); }
+.acc-tile-add i { font-size: 22px; }
+.acc-tile-add span { font-size: 11px; font-weight: 700; }
+
+/* ─────────────── RUNWAY ─────────────── */
+.runway-card { margin: 0 20px; background: var(--glass); border: 1px solid var(--edge); border-radius: var(--r-xl); padding: 18px 20px; }
+.runway-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+.runway-label { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; color: var(--snow2); }
+.runway-val { font-size: 24px; font-weight: 900; letter-spacing: -1px; }
+.runway-val span { font-size: 13px; font-weight: 500; color: var(--snow3); }
+.rbar { height: 6px; background: var(--ink4); border-radius: 99px; overflow: hidden; }
+.rbar-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--danger), var(--amber), var(--lime)); transition: width 1.2s cubic-bezier(.34,1.56,.64,1); }
+
+/* ─────────────── QUICK ACTIONS ─────────────── */
+.qa-grid { display: grid; grid-template-columns: 1fr 1fr 1fr 1fr; gap: 10px; padding: 0 20px; }
+.qa-item {
+  background: var(--glass); border: 1px solid var(--edge);
+  border-radius: var(--r-lg); padding: 14px 6px;
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+  cursor: pointer; transition: all .18s;
+}
+.qa-item:active { transform: scale(.88); background: var(--glass2); }
+.qa-ico { width: 40px; height: 40px; border-radius: 13px; display: flex; align-items: center; justify-content: center; font-size: 17px; }
+.qa-lbl { font-size: 9.5px; font-weight: 700; color: var(--snow2); text-align: center; letter-spacing: .1px; }
+
+/* ─────────────── LEVEL CARD ─────────────── */
+.lv-card { display: flex; align-items: center; gap: 14px; margin: 0 20px; background: var(--glass); border: 1px solid var(--edge); border-radius: var(--r-xl); padding: 16px 18px; }
+.lv-badge { width: 46px; height: 46px; border-radius: 14px; background: var(--lime-d); border: 1px solid var(--lime-e); display: flex; align-items: center; justify-content: center; font-size: 22px; flex-shrink: 0; }
+.lv-body { flex: 1; min-width: 0; }
+.lv-row { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
+.lv-name { font-size: 14px; font-weight: 800; letter-spacing: -.3px; }
+.lv-next { font-size: 10px; color: var(--snow3); }
+.lv-next b { color: var(--sky); }
+.progbar { height: 4px; background: var(--ink4); border-radius: 99px; overflow: hidden; }
+.progfill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--lime), var(--mint)); transition: width 1.2s cubic-bezier(.34,1.56,.64,1); }
+.lv-pct { font-size: 10px; color: var(--lime); font-weight: 700; margin-top: 5px; }
+
+/* ─────────────── TX LIST ─────────────── */
+.tx-list { display: flex; flex-direction: column; gap: 2px; }
+.tx-row {
+  display: flex; align-items: center; gap: 14px;
+  padding: 13px 20px; cursor: pointer; transition: background .12s;
+}
+.tx-row:active { background: var(--glass); }
+.tx-ico {
+  width: 42px; height: 42px; border-radius: 13px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px; flex-shrink: 0;
+}
+.tx-info { flex: 1; min-width: 0; }
+.tx-name { font-size: 15px; font-weight: 700; letter-spacing: -.3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tx-meta { font-size: 11px; color: var(--snow3); margin-top: 2px; font-weight: 500; }
+.tx-amt { font-size: 15px; font-weight: 800; letter-spacing: -.5px; flex-shrink: 0; }
+.tx-amt.out { color: var(--rose); }
+.tx-amt.in  { color: var(--mint); }
+.tx-sep { height: .5px; background: var(--edge); margin: 0 20px; }
+
+/* ─────────────── MONTH PILLS ─────────────── */
+.month-scroll { display: flex; gap: 8px; overflow-x: auto; padding: 0 20px 2px; }
+.mpill {
+  flex-shrink: 0; padding: 8px 18px; border-radius: 99px;
+  font-size: 13px; font-weight: 700; cursor: pointer;
+  background: var(--glass); border: 1px solid var(--edge);
+  color: var(--snow3); white-space: nowrap;
+  transition: all .2s; letter-spacing: -.2px;
+}
+.mpill.on { background: var(--lime); color: #000; border-color: var(--lime); }
+
+/* ─────────────── BUDGET ─────────────── */
+.bud-item {
+  margin: 0 20px 10px;
+  background: var(--glass); border: 1px solid var(--edge);
+  border-radius: var(--r-lg); padding: 16px;
+}
+.bud-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+.bud-left { display: flex; align-items: center; gap: 11px; }
+.bud-emo { font-size: 22px; }
+.bud-name { font-size: 14px; font-weight: 700; letter-spacing: -.2px; }
+.bud-right { text-align: right; }
+.bud-spent { font-size: 15px; font-weight: 800; letter-spacing: -.4px; }
+.bud-of { font-size: 10px; color: var(--snow3); margin-top: 2px; }
+.bpbar { height: 4px; background: var(--ink4); border-radius: 99px; overflow: hidden; }
+.bpfill { height: 100%; border-radius: 99px; transition: width 1s ease; }
+.bud-warn { font-size: 11px; font-weight: 700; margin-top: 6px; }
+
+/* ─────────────── GOALS ─────────────── */
+.goal-card {
+  margin: 0 20px 10px;
+  background: var(--glass); border: 1px solid var(--edge);
+  border-radius: var(--r-xl); padding: 18px;
+  display: flex; gap: 15px; cursor: pointer; transition: all .18s;
+}
+.goal-card:active { transform: scale(.98); }
+.goal-card.done { border-color: var(--lime-e); }
+.goal-emo {
+  width: 50px; height: 50px; border-radius: 16px;
+  background: var(--ink3); display: flex; align-items: center; justify-content: center;
+  font-size: 24px; flex-shrink: 0;
+}
+.goal-body { flex: 1; min-width: 0; }
+.goal-name { font-size: 15px; font-weight: 800; letter-spacing: -.3px; margin-bottom: 3px; }
+.goal-date { font-size: 11px; color: var(--snow3); margin-bottom: 10px; font-weight: 500; }
+.goal-prog { height: 4px; background: var(--ink4); border-radius: 99px; overflow: hidden; margin-bottom: 4px; }
+.goal-fill { height: 100%; border-radius: 99px; transition: width 1.2s cubic-bezier(.34,1.56,.64,1); }
+.goal-pct { font-size: 11px; color: var(--snow2); font-weight: 700; }
+.goal-r { text-align: right; flex-shrink: 0; }
+.goal-tgt { font-size: 14px; font-weight: 900; letter-spacing: -.4px; }
+.goal-saved { font-size: 10px; color: var(--lime); margin-top: 3px; font-weight: 700; }
+.g-badge { font-size: 9px; padding: 3px 9px; border-radius: 99px; background: var(--lime-d); color: var(--lime); border: 1px solid var(--lime-e); font-weight: 700; display: inline-block; margin-top: 4px; }
+
+/* ─────────────── AI CARD ─────────────── */
+.ai-card {
+  margin: 0 20px;
+  background: linear-gradient(135deg, rgba(167,139,250,.08), rgba(56,189,248,.05));
+  border: 1px solid rgba(167,139,250,.16);
+  border-radius: var(--r-xl); padding: 18px;
+}
+.ai-head { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.ai-orb {
+  width: 38px; height: 38px; border-radius: 12px;
+  background: rgba(167,139,250,.15);
+  display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0;
+}
+.ai-ttl { font-size: 13px; font-weight: 800; letter-spacing: -.2px; }
+.ai-badge { font-size: 9px; padding: 2px 8px; border-radius: 99px; background: rgba(167,139,250,.18); color: var(--violet); font-weight: 700; display: inline-block; margin-top: 2px; }
+.ai-body { font-size: 12.5px; color: var(--snow2); line-height: 1.75; }
+.ai-chips { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 12px; }
+.chip { font-size: 11px; font-weight: 700; padding: 6px 14px; border-radius: 99px; cursor: pointer; transition: opacity .15s; display: flex; align-items: center; gap: 5px; }
+.chip:active { opacity: .65; }
+.chip.g { background: var(--lime-d); color: var(--lime); border: 1px solid var(--lime-e); }
+.chip.r { background: rgba(251,113,133,.12); color: var(--rose); border: 1px solid rgba(251,113,133,.2); }
+.chip.b { background: rgba(56,189,248,.1); color: var(--sky); border: 1px solid rgba(56,189,248,.18); }
+
+/* ─────────────── CHART ─────────────── */
+.chart-card { margin: 0 20px 12px; background: var(--glass); border: 1px solid var(--edge); border-radius: var(--r-xl); padding: 20px; }
+.chart-ttl { font-size: 15px; font-weight: 800; letter-spacing: -.3px; margin-bottom: 3px; }
+.chart-sub { font-size: 11px; color: var(--snow3); margin-bottom: 15px; }
+.chart-wrap { position: relative; height: 170px; }
+
+/* ─────────────── STAT 2COL ─────────────── */
+.stat-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 0 20px 12px; }
+.stat-box { background: var(--glass); border: 1px solid var(--edge); border-radius: var(--r-lg); padding: 16px; }
+.stat-lbl { font-size: 10px; font-weight: 700; color: var(--snow3); letter-spacing: .6px; text-transform: uppercase; margin-bottom: 6px; }
+.stat-val { font-size: 20px; font-weight: 900; letter-spacing: -.6px; }
+
+/* ─────────────── PROFILE ─────────────── */
+.prof-hero {
+  background: linear-gradient(160deg, var(--ink1), var(--ink2));
+  border-bottom: .5px solid var(--edge);
+  padding: 36px 20px 26px; text-align: center;
+}
+.avatar {
+  width: 80px; height: 80px; border-radius: 50%;
+  background: linear-gradient(135deg, var(--lime), var(--mint));
+  margin: 0 auto 14px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 28px; font-weight: 900; color: #000;
+  box-shadow: 0 12px 32px rgba(170,255,77,.3);
+}
+.prof-name { font-size: 22px; font-weight: 900; letter-spacing: -.5px; }
+.prof-sub { font-size: 12px; color: var(--snow3); margin-top: 4px; }
+.menu-row {
+  display: flex; align-items: center; gap: 14px;
+  padding: 16px 20px; cursor: pointer; transition: background .12s;
+}
+.menu-row:active { background: var(--glass); }
+.menu-ico { width: 38px; height: 38px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 16px; }
+.menu-lbl { font-size: 15px; font-weight: 700; letter-spacing: -.2px; flex: 1; }
+.menu-arr { color: var(--snow4); font-size: 11px; }
+.mdiv { height: .5px; background: var(--edge); margin: 4px 20px; }
+
+/* ─────────────── NOTIF/REMINDER ─────────────── */
+.notif-row { display: flex; align-items: flex-start; gap: 13px; padding: 14px 20px; }
+.notif-ico { width: 38px; height: 38px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 16px; flex-shrink: 0; }
+.notif-body { flex: 1; }
+.notif-ttl { font-size: 14px; font-weight: 700; letter-spacing: -.2px; }
+.notif-desc { font-size: 12px; color: var(--snow2); margin-top: 2px; line-height: 1.55; }
+.notif-time { font-size: 10px; color: var(--snow3); margin-top: 5px; }
+
+.rem-row {
+  margin: 0 20px 8px;
+  background: var(--glass); border: 1px solid var(--edge);
+  border-radius: var(--r-lg); padding: 14px 16px;
+  display: flex; align-items: center; gap: 13px;
+}
+.rem-body { flex: 1; }
+.rem-name { font-size: 14px; font-weight: 700; letter-spacing: -.2px; }
+.rem-detail { font-size: 11px; color: var(--snow3); margin-top: 3px; }
+.toggle {
+  width: 48px; height: 28px; border-radius: 99px;
+  background: var(--ink5); border: none; cursor: pointer;
+  position: relative; transition: background .28s; flex-shrink: 0;
+}
+.toggle.on { background: var(--lime); }
+.toggle::after {
+  content: ''; position: absolute; top: 3px; left: 3px;
+  width: 22px; height: 22px; border-radius: 50%;
+  background: #fff; transition: transform .28s;
+  box-shadow: 0 2px 6px rgba(0,0,0,.3);
+}
+.toggle.on::after { transform: translateX(20px); }
+
+/* ─────────────── MODAL ─────────────── */
+.overlay {
+  display: none; position: fixed; inset: 0; z-index: 500;
+  background: rgba(0,0,0,.72);
+  backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+  align-items: flex-end; justify-content: center;
+}
+.overlay.on { display: flex; animation: fadeIn .2s ease; }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+.modal {
+  background: #151518;
+  border-radius: 26px 26px 0 0;
+  border-top: .5px solid var(--edge2);
+  padding: 16px 20px max(36px, calc(20px + env(safe-area-inset-bottom)));
+  width: 100%; max-width: 500px;
+  animation: slideUp .32s cubic-bezier(.22,1,.36,1);
+  max-height: 92vh; overflow-y: auto;
+}
+@keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+.handle { width: 40px; height: 4px; background: var(--ink5); border-radius: 99px; margin: 0 auto 20px; }
+.modal-ttl { font-size: 22px; font-weight: 900; letter-spacing: -.6px; margin-bottom: 20px; }
+
+/* FORM */
+.fg { margin-bottom: 14px; }
+.fl { display: block; font-size: 10px; font-weight: 700; letter-spacing: 1.4px; color: var(--snow3); text-transform: uppercase; margin-bottom: 7px; }
+.fi {
+  width: 100%; background: var(--ink2); border: 1px solid var(--edge);
+  border-radius: 14px; padding: 14px 16px;
+  color: var(--snow); font-family: 'Sora', sans-serif;
+  font-size: 15px; font-weight: 600; outline: none;
+  transition: border-color .2s; -webkit-appearance: none;
+}
+.fi:focus { border-color: var(--lime); }
+.fi-big { font-size: 28px; font-weight: 900; padding: 16px; letter-spacing: -1px; }
+.frow { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.btn-ok {
+  width: 100%; padding: 16px; border-radius: 16px;
+  background: var(--lime); border: none; color: #000;
+  font-family: 'Sora', sans-serif; font-weight: 900; font-size: 16px;
+  cursor: pointer; letter-spacing: -.3px; margin-top: 6px;
+  transition: all .18s;
+}
+.btn-ok:active { transform: scale(.97); opacity: .88; }
+
+/* TYPE TOGGLE */
+.type-tgl { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+.tgl-btn {
+  padding: 13px; border-radius: 14px; border: 1px solid var(--edge);
+  background: var(--ink2); color: var(--snow2);
+  font-family: 'Sora', sans-serif; font-weight: 700; font-size: 13px;
+  cursor: pointer; display: flex; align-items: center; justify-content: center;
+  gap: 8px; transition: all .2s;
+}
+.tgl-btn.active.out { background: rgba(251,113,133,.12); border-color: rgba(251,113,133,.35); color: var(--rose); }
+.tgl-btn.active.in  { background: rgba(52,211,153,.12); border-color: rgba(52,211,153,.35); color: var(--mint); }
+
+/* EMO GRID */
+.emo-grid { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.emo {
+  width: 52px; height: 52px; border-radius: 14px;
+  background: var(--ink2); border: 1px solid var(--edge);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 2px; cursor: pointer; transition: all .18s;
+}
+.emo.sel { border-color: var(--lime); background: var(--lime-d); }
+.emo:active { transform: scale(.85); }
+
+/* COLOR DOTS */
+.cdots { display: flex; gap: 10px; margin-bottom: 14px; }
+.cdot { width: 34px; height: 34px; border-radius: 50%; cursor: pointer; border: 2.5px solid transparent; transition: all .2s; }
+.cdot.sel { border-color: #fff; transform: scale(1.2); }
+
+/* SELECT */
+select.fi {
+  cursor: pointer; appearance: none; -webkit-appearance: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath fill='%23666' d='M6 8L0 0h12z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-position: right 14px center; padding-right: 38px;
+}
+input[type=date].fi::-webkit-calendar-picker-indicator { filter: invert(1); opacity: .3; }
+
+/* TOAST */
+.toast {
+  position: fixed; bottom: 116px; left: 50%;
+  transform: translateX(-50%) translateY(10px);
+  background: rgba(22,22,26,.95); color: #fff;
+  backdrop-filter: blur(24px); -webkit-backdrop-filter: blur(24px);
+  border: 1px solid var(--edge2);
+  padding: 12px 22px; border-radius: 99px;
+  font-weight: 700; font-size: 13px; z-index: 9999;
+  opacity: 0; transition: all .28s; white-space: nowrap;
+  pointer-events: none; letter-spacing: -.2px;
+}
+.toast.on { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+/* EMPTY */
+.empty { text-align: center; padding: 44px 20px; color: var(--snow3); }
+.empty i { font-size: 46px; margin-bottom: 14px; display: block; opacity: .3; }
+.empty p { font-size: 13px; line-height: 1.8; }
+
+/* DEPLOY */
+.step {
+  margin: 0 20px 10px;
+  background: var(--glass); border: 1px solid var(--edge);
+  border-radius: var(--r-lg); padding: 16px;
+  display: flex; gap: 14px; align-items: flex-start;
+}
+.step-n {
+  width: 30px; height: 30px; border-radius: 50%;
+  background: var(--lime); color: #000; font-weight: 900; font-size: 13px;
+  display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+}
+.step-ttl { font-size: 14px; font-weight: 800; margin-bottom: 4px; letter-spacing: -.2px; }
+.step-txt { font-size: 12px; color: var(--snow2); line-height: 1.65; }
+.step-link {
+  display: inline-block; margin-top: 8px; padding: 7px 14px;
+  border-radius: 10px; background: var(--lime-d); color: var(--lime);
+  font-weight: 700; font-size: 12px; text-decoration: none;
+  border: 1px solid var(--lime-e); cursor: pointer;
+}
+
+/* PDF BTN */
+.pdf-btn {
+  margin: 0 20px 8px; width: calc(100% - 40px);
+  padding: 15px; border-radius: 16px;
+  background: linear-gradient(135deg, rgba(167,139,250,.12), rgba(56,189,248,.07));
+  border: 1px solid rgba(167,139,250,.22); color: var(--violet);
+  font-family: 'Sora', sans-serif; font-weight: 800; font-size: 14px;
+  cursor: pointer; display: flex; align-items: center; justify-content: center;
+  gap: 9px; transition: opacity .15s;
+}
+.pdf-btn:active { opacity: .75; }
+
+/* INSTALL BANNER */
+#ibanner {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 9999;
+  background: var(--lime); color: #000;
+  padding: 13px 18px;
+  display: flex; align-items: center; justify-content: space-between;
+  font-weight: 700; font-size: 13px;
+  box-shadow: 0 4px 24px rgba(170,255,77,.45);
+}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- ══ SCREENS ══ -->
+<div class="screens">
+
+<!-- ──── HOME ──── -->
+<div class="scr on" id="sc-home">
+  <div class="topbar">
+    <div class="wordmark">
+      <div class="wm-icon">D.</div>
+      <div class="wm-name">Dompetku<span class="wm-tag">v4</span></div>
+    </div>
+    <div class="tb-right">
+      <button class="tb-btn" onclick="openScreen('notif')"><i class="fas fa-bell"></i><div class="dot" id="ndot"></div></button>
+      <button class="tb-btn" onclick="openScreen('profil')"><i class="fas fa-user"></i></button>
+    </div>
+  </div>
+
+  <div class="hero-wrap">
+    <div class="hero-eyebrow">Total Kekayaan Bersih</div>
+    <div class="hero-bal"><span class="prefix">Rp</span><span id="h-nw">0</span></div>
+    <div class="hero-change nu" id="h-delta">— belum ada data</div>
+  </div>
+
+  <div class="pill-row">
+    <div class="pill-stat">
+      <div class="ps-label">Masuk Bulan Ini</div>
+      <div class="ps-val" id="h-in" style="color:var(--mint)">Rp0</div>
+    </div>
+    <div class="pill-stat">
+      <div class="ps-label">Keluar Bulan Ini</div>
+      <div class="ps-val" id="h-out" style="color:var(--rose)">Rp0</div>
+    </div>
+    <div class="pill-stat">
+      <div class="ps-label">Sisa</div>
+      <div class="ps-val" id="h-sisa" style="color:var(--sky)">Rp0</div>
+    </div>
+  </div>
+
+  <div class="sh" style="padding-bottom:10px"><div class="sh-title">Akun & Dompet</div><div class="sh-action" onclick="openModal('m-acc')">+ Tambah</div></div>
+  <div class="acc-reel" id="acc-reel"></div>
+
+  <div class="sh" style="padding-top:18px;padding-bottom:10px"><div class="sh-title">Runway Keuangan</div></div>
+  <div class="runway-card">
+    <div class="runway-row">
+      <div class="runway-label"><i class="fas fa-rocket" style="color:var(--lime)"></i>Estimasi bertahan</div>
+      <div class="runway-val" id="h-runway">—<span> bulan</span></div>
+    </div>
+    <div class="rbar"><div class="rbar-fill" id="h-rbar" style="width:0%"></div></div>
+  </div>
+
+  <div class="sh" style="padding-bottom:10px"><div class="sh-title">Aksi Cepat</div></div>
+  <div class="qa-grid">
+    <div class="qa-item" onclick="openTxModal('out')">
+      <div class="qa-ico" style="background:rgba(251,113,133,.12)"><i class="fas fa-arrow-up" style="color:var(--rose)"></i></div>
+      <div class="qa-lbl">Catat Keluar</div>
+    </div>
+    <div class="qa-item" onclick="openTxModal('in')">
+      <div class="qa-ico" style="background:rgba(52,211,153,.12)"><i class="fas fa-arrow-down" style="color:var(--mint)"></i></div>
+      <div class="qa-lbl">Catat Masuk</div>
+    </div>
+    <div class="qa-item" onclick="openScreen('goals');openModal('m-goal')">
+      <div class="qa-ico" style="background:rgba(56,189,248,.12)"><i class="fas fa-bullseye" style="color:var(--sky)"></i></div>
+      <div class="qa-lbl">Buat Goal</div>
+    </div>
+    <div class="qa-item" onclick="openScreen('analitik')">
+      <div class="qa-ico" style="background:rgba(167,139,250,.12)"><i class="fas fa-chart-line" style="color:var(--violet)"></i></div>
+      <div class="qa-lbl">Analitik</div>
+    </div>
+  </div>
+
+  <div class="sh"><div class="sh-title">Transaksi Terbaru</div><div class="sh-action" onclick="openScreen('budget')">Semua</div></div>
+  <div class="tx-list" id="h-txlist"></div>
+  <div class="sh" style="padding-top:22px"><div class="sh-title">Level Keuangan</div></div>
+  <div class="lv-card">
+    <div class="lv-badge" id="lv-badge"><i class="fas fa-seedling" style="color:var(--lime)"></i></div>
+    <div class="lv-body">
+      <div class="lv-row">
+        <div class="lv-name" id="lv-name">Pemula</div>
+        <div class="lv-next">Target: <b id="lv-tgt">5jt</b></div>
+      </div>
+      <div class="progbar"><div class="progfill" id="lv-bar" style="width:0%"></div></div>
+      <div class="lv-pct" id="lv-pct">0%</div>
+    </div>
+  </div>
+</div><!-- /home -->
+
+<!-- ──── BUDGET ──── -->
+<div class="scr" id="sc-budget">
+  <div class="topbar">
+    <div class="wordmark"><div class="wm-icon">D.</div><div class="wm-name">Anggaran</div></div>
+    <div class="tb-right"><button class="tb-btn" onclick="openModal('m-budset')"><i class="fas fa-sliders"></i></button></div>
+  </div>
+  <div style="height:16px"></div>
+  <div class="month-scroll" id="month-row"></div>
+  <div class="stat-2">
+    <div class="stat-box"><div class="stat-lbl">Pemasukan</div><div class="stat-val" style="color:var(--mint)" id="b-in">Rp0</div></div>
+    <div class="stat-box"><div class="stat-lbl">Pengeluaran</div><div class="stat-val" style="color:var(--rose)" id="b-out">Rp0</div></div>
+  </div>
+  <div class="sh"><div class="sh-title">Anggaran Kategori</div><div class="sh-action" onclick="openModal('m-budset')">Atur</div></div>
+  <div id="bud-list"></div>
+  <div class="sh"><div class="sh-title">Transaksi</div></div>
+  <div class="tx-list" id="b-txlist"></div>
+</div>
+
+<!-- ──── GOALS ──── -->
+<div class="scr" id="sc-goals">
+  <div class="topbar">
+    <div class="wordmark"><div class="wm-icon">D.</div><div class="wm-name">Goals</div></div>
+    <div class="tb-right"><button class="tb-btn" onclick="openModal('m-goal')"><i class="fas fa-plus"></i></button></div>
+  </div>
+  <div class="sh" style="padding-top:18px"><div class="sh-title">AI Advisor</div></div>
+  <div class="ai-card" id="goal-ai"></div>
+  <div class="sh"><div class="sh-title">Goals Saya</div><div class="sh-action" onclick="openModal('m-goal')">+ Buat</div></div>
+  <div id="goal-list"></div>
+</div>
+
+<!-- ──── ANALITIK ──── -->
+<div class="scr" id="sc-analitik">
+  <div class="topbar">
+    <div class="wordmark"><div class="wm-icon">D.</div><div class="wm-name">Analitik</div></div>
+    <div class="tb-right"><button class="tb-btn" onclick="exportPDF()"><i class="fas fa-file-pdf"></i></button></div>
+  </div>
+  <div class="sh" style="padding-top:18px"><div class="sh-title">AI Insight</div></div>
+  <div class="ai-card" id="an-ai"></div>
+  <div style="height:14px"></div>
+  <div class="chart-card"><div class="chart-ttl">Kekayaan Bersih</div><div class="chart-sub">6 bulan terakhir</div><div class="chart-wrap"><canvas id="c-nw"></canvas></div></div>
+  <div class="chart-card"><div class="chart-ttl">Distribusi Pengeluaran</div><div class="chart-sub" id="c-exp-sub">Bulan ini</div><div class="chart-wrap"><canvas id="c-exp"></canvas></div></div>
+  <div class="chart-card"><div class="chart-ttl">Masuk vs Keluar</div><div class="chart-sub">6 bulan terakhir</div><div class="chart-wrap"><canvas id="c-ie"></canvas></div></div>
+  <div class="chart-card"><div class="chart-ttl">Pengeluaran Harian</div><div class="chart-sub" id="c-daily-sub">Bulan ini</div><div class="chart-wrap"><canvas id="c-daily"></canvas></div></div>
+  <button class="pdf-btn" onclick="exportPDF()"><i class="fas fa-file-pdf"></i> Export Laporan PDF</button>
+  <div style="height:8px"></div>
+</div>
+
+<!-- ──── NOTIF ──── -->
+<div class="scr" id="sc-notif">
+  <div class="topbar">
+    <div class="wordmark"><div class="wm-icon">D.</div><div class="wm-name">Notifikasi</div></div>
+    <div class="tb-right"><button class="tb-btn" onclick="openModal('m-reminder')"><i class="fas fa-plus"></i></button></div>
+  </div>
+  <div class="sh"><div class="sh-title">Pengingat</div><div class="sh-action" onclick="openModal('m-reminder')">+ Tambah</div></div>
+  <div id="rem-list"></div>
+  <div class="sh"><div class="sh-title">Riwayat Notifikasi</div></div>
+  <div id="notif-list"></div>
+</div>
+
+<!-- ──── PROFIL ──── -->
+<div class="scr" id="sc-profil">
+  <div class="prof-hero">
+    <div class="avatar" id="av-ltr">U</div>
+    <div class="prof-name" id="pn-name">Pengguna</div>
+    <div class="prof-sub">Dompetku v4 · Smart Finance</div>
+  </div>
+  <div style="height:6px"></div>
+  <div class="menu-row" onclick="openProfileEdit()">
+    <div class="menu-ico" style="background:rgba(170,255,77,.1)"><i class="fas fa-user-pen" style="color:var(--lime)"></i></div>
+    <div class="menu-lbl">Edit Profil</div><i class="fas fa-chevron-right menu-arr"></i>
+  </div>
+  <div class="menu-row" onclick="openModal('m-acc')">
+    <div class="menu-ico" style="background:rgba(56,189,248,.1)"><i class="fas fa-credit-card" style="color:var(--sky)"></i></div>
+    <div class="menu-lbl">Kelola Akun & Dompet</div><i class="fas fa-chevron-right menu-arr"></i>
+  </div>
+  <div class="menu-row" onclick="openModal('m-budset')">
+    <div class="menu-ico" style="background:rgba(167,139,250,.1)"><i class="fas fa-bullseye" style="color:var(--violet)"></i></div>
+    <div class="menu-lbl">Atur Anggaran</div><i class="fas fa-chevron-right menu-arr"></i>
+  </div>
+  <div class="menu-row" onclick="exportPDF()">
+    <div class="menu-ico" style="background:rgba(251,176,64,.1)"><i class="fas fa-file-pdf" style="color:var(--amber)"></i></div>
+    <div class="menu-lbl">Export PDF</div><i class="fas fa-chevron-right menu-arr"></i>
+  </div>
+  <div class="mdiv"></div>
+  <div class="menu-row" onclick="openScreen('deploy')">
+    <div class="menu-ico" style="background:rgba(170,255,77,.08)"><i class="fas fa-rocket" style="color:var(--lime)"></i></div>
+    <div class="menu-lbl">Panduan Deploy PWA</div><i class="fas fa-chevron-right menu-arr"></i>
+  </div>
+  <div class="menu-row" onclick="exportJSON()">
+    <div class="menu-ico" style="background:rgba(56,189,248,.08)"><i class="fas fa-cloud-arrow-up" style="color:var(--sky)"></i></div>
+    <div class="menu-lbl">Backup Data</div><i class="fas fa-chevron-right menu-arr"></i>
+  </div>
+  <div class="menu-row" onclick="confirmReset()">
+    <div class="menu-ico" style="background:rgba(255,69,58,.08)"><i class="fas fa-trash" style="color:var(--danger)"></i></div>
+    <div class="menu-lbl">Reset Semua Data</div><i class="fas fa-chevron-right menu-arr"></i>
+  </div>
+  <div class="mdiv"></div>
+  <div style="padding:16px 20px;text-align:center;color:var(--snow3);font-size:11px;font-weight:500">Dompetku v4 · Data tersimpan di HP kamu</div>
+</div>
+
+<!-- ──── DEPLOY ──── -->
+<div class="scr" id="sc-deploy">
+  <div class="topbar">
+    <div class="wordmark"><div class="wm-icon">D.</div><div class="wm-name">Deploy Guide</div></div>
+    <div class="tb-right"><button class="tb-btn" onclick="openScreen('profil')"><i class="fas fa-arrow-left"></i></button></div>
+  </div>
+  <div class="sh"><div class="sh-title">Deploy ke Internet</div></div>
+  <div class="ai-card" style="margin-bottom:14px">
+    <div class="ai-head"><div class="ai-orb"><i class="fas fa-rocket" style="color:var(--lime)"></i></div><div><div class="ai-ttl">Deploy ke Netlify</div><div class="ai-badge">GRATIS · 5 MENIT</div></div></div>
+    <div class="ai-body">Upload 3 file dan app langsung live bisa diinstall di semua HP.</div>
+  </div>
+  <div class="step"><div class="step-n">1</div><div><div class="step-ttl">Download 3 file dari Claude</div><div class="step-txt">index.html · sw.js · manifest.json</div></div></div>
+  <div class="step"><div class="step-n">2</div><div><div class="step-ttl">Buka Netlify</div><div class="step-txt">Chrome → app.netlify.com → daftar gratis</div><a class="step-link" href="https://app.netlify.com" target="_blank">Buka Netlify →</a></div></div>
+  <div class="step"><div class="step-n">3</div><div><div class="step-ttl">Deploy Manually</div><div class="step-txt">Add new site → Deploy manually → upload folder 3 file</div></div></div>
+  <div class="step"><div class="step-n">4</div><div><div class="step-ttl">Install PWA</div><div class="step-txt">Buka URL → banner install muncul → klik Install ✅</div></div></div>
+</div>
+
+</div><!-- /screens -->
+
+<!-- TAB BAR -->
+<nav class="tabbar">
+  <button class="tab on" id="tab-home" onclick="openScreen('home')"><i class="fas fa-house"></i><span>Beranda</span></button>
+  <button class="tab" id="tab-budget" onclick="openScreen('budget')"><i class="fas fa-wallet"></i><span>Anggaran</span></button>
+  <div class="fab-tab"><button class="fab" onclick="openTxModal('out')">+</button></div>
+  <button class="tab" id="tab-goals" onclick="openScreen('goals')"><i class="fas fa-bullseye"></i><span>Goals</span></button>
+  <button class="tab" id="tab-analitik" onclick="openScreen('analitik')"><i class="fas fa-chart-line"></i><span>Analitik</span></button>
+</nav>
+</div><!-- /app -->
+
+<!-- ══ MODALS ══ -->
+
+<!-- TX -->
+<div class="overlay" id="m-tx"><div class="modal">
+  <div class="handle"></div><div class="modal-ttl">Catat Transaksi</div>
+  <div class="type-tgl">
+    <button class="tgl-btn active out" id="tgl-out" onclick="setTxType('out')"><i class="fas fa-arrow-up"></i> Pengeluaran</button>
+    <button class="tgl-btn in" id="tgl-in" onclick="setTxType('in')"><i class="fas fa-arrow-down"></i> Pemasukan</button>
+  </div>
+  <div class="fg"><label class="fl">Jumlah (Rp)</label><input class="fi fi-big" type="number" id="t-amt" placeholder="0" inputmode="decimal"></div>
+  <div class="fg"><label class="fl">Keterangan</label><input class="fi" type="text" id="t-name" placeholder="cth: Makan siang, Gaji..."></div>
+  <div class="frow">
+    <div class="fg"><label class="fl">Kategori</label>
+      <select class="fi" id="t-cat">
+        <option>Makan</option><option>Transport</option><option>Belanja</option>
+        <option>Kesehatan</option><option>Hiburan</option><option>Pendidikan</option>
+        <option>Rumah</option><option>Gaji</option><option>Investasi</option><option>Lainnya</option>
+      </select>
+    </div>
+    <div class="fg"><label class="fl">Akun</label><select class="fi" id="t-acc"></select></div>
+  </div>
+  <div class="fg"><label class="fl">Tanggal</label><input class="fi" type="date" id="t-date"></div>
+  <button class="btn-ok" onclick="saveTx()">Simpan Transaksi</button>
+</div></div>
+
+<!-- GOAL -->
+<div class="overlay" id="m-goal"><div class="modal">
+  <div class="handle"></div><div class="modal-ttl">Buat Goal</div>
+  <div class="fg"><label class="fl">Pilih Ikon</label><div class="emo-grid" id="emo-grid"></div></div>
+  <div class="fg"><label class="fl">Nama Goal</label><input class="fi" type="text" id="g-name" placeholder="cth: DP Rumah, Liburan Bali..."></div>
+  <div class="frow">
+    <div class="fg"><label class="fl">Target (Rp)</label><input class="fi" type="number" id="g-target" placeholder="0" inputmode="decimal"></div>
+    <div class="fg"><label class="fl">Sudah Ada (Rp)</label><input class="fi" type="number" id="g-cur" placeholder="0" inputmode="decimal"></div>
+  </div>
+  <div class="fg"><label class="fl">Deadline</label><input class="fi" type="date" id="g-date"></div>
+  <div class="fg"><label class="fl">Warna</label>
+    <select class="fi" id="g-color">
+      <option value="#AAFF4D">🟡 Lime</option>
+      <option value="#38BDF8">🔵 Biru</option>
+      <option value="#A78BFA">🟣 Ungu</option>
+      <option value="#FB7185">🔴 Merah</option>
+      <option value="#FBB040">🟠 Oranye</option>
+      <option value="#34D399">🟢 Hijau</option>
+    </select>
+  </div>
+  <button class="btn-ok" onclick="saveGoal()">Simpan Goal</button>
+</div></div>
+
+<!-- AKUN -->
+<div class="overlay" id="m-acc"><div class="modal">
+  <div class="handle"></div><div class="modal-ttl">Tambah Akun</div>
+  <div class="fg"><label class="fl">Nama Akun</label><input class="fi" type="text" id="a-name" placeholder="cth: BCA, GoPay, Tunai..."></div>
+  <div class="fg"><label class="fl">Saldo Awal (Rp)</label><input class="fi fi-big" type="number" id="a-bal" placeholder="0" inputmode="decimal"></div>
+  <div class="fg"><label class="fl">Jenis</label>
+    <select class="fi" id="a-type">
+      <option value="bank">Rekening Bank</option>
+      <option value="ewallet">E-Wallet</option>
+      <option value="cash">Tunai</option>
+      <option value="invest">Investasi</option>
+      <option value="property">Properti</option>
+    </select>
+  </div>
+  <div class="fg"><label class="fl">Warna Kartu</label>
+    <div class="cdots">
+      <div class="cdot sel" style="background:linear-gradient(135deg,#0E1A00,#AAFF4D)" data-col="lime" onclick="setAccCol(this)"></div>
+      <div class="cdot" style="background:linear-gradient(135deg,#001624,#38BDF8)" data-col="sky" onclick="setAccCol(this)"></div>
+      <div class="cdot" style="background:linear-gradient(135deg,#0F0A1F,#A78BFA)" data-col="violet" onclick="setAccCol(this)"></div>
+      <div class="cdot" style="background:linear-gradient(135deg,#1A0E00,#FBB040)" data-col="amber" onclick="setAccCol(this)"></div>
+    </div>
+  </div>
+  <button class="btn-ok" onclick="saveAcc()">Simpan Akun</button>
+</div></div>
+
+<!-- BUDGET SETTINGS -->
+<div class="overlay" id="m-budset"><div class="modal">
+  <div class="handle"></div><div class="modal-ttl">Atur Anggaran</div>
+  <div id="bud-form"></div>
+  <button class="btn-ok" onclick="saveBudgets()">Simpan Anggaran</button>
+</div></div>
+
+<!-- REMINDER -->
+<div class="overlay" id="m-reminder"><div class="modal">
+  <div class="handle"></div><div class="modal-ttl">Tambah Pengingat</div>
+  <div class="fg"><label class="fl">Nama</label><input class="fi" type="text" id="r-name" placeholder="cth: Bayar listrik, Cicilan..."></div>
+  <div class="frow">
+    <div class="fg"><label class="fl">Jumlah (Rp)</label><input class="fi" type="number" id="r-amt" placeholder="0" inputmode="decimal"></div>
+    <div class="fg"><label class="fl">Tgl Jatuh Tempo</label><input class="fi" type="number" id="r-day" placeholder="1–31" min="1" max="31" inputmode="numeric"></div>
+  </div>
+  <div class="fg"><label class="fl">Kategori</label>
+    <select class="fi" id="r-cat">
+      <option>Tagihan Rumah</option><option>Pulsa / Kuota</option>
+      <option>Cicilan</option><option>Obat Rutin</option><option>Lainnya</option>
+    </select>
+  </div>
+  <button class="btn-ok" onclick="saveReminder()">Simpan Pengingat</button>
+</div></div>
+
+<!-- PROFIL EDIT -->
+<div class="overlay" id="m-profil"><div class="modal">
+  <div class="handle"></div><div class="modal-ttl">Edit Profil</div>
+  <div class="fg"><label class="fl">Nama</label><input class="fi" type="text" id="p-name" placeholder="Nama kamu"></div>
+  <div class="fg"><label class="fl">Estimasi Pengeluaran Bulanan (Rp)</label><input class="fi" type="number" id="p-exp" placeholder="0" inputmode="decimal"></div>
+  <button class="btn-ok" onclick="saveProfil()">Simpan</button>
+</div></div>
+
+<div class="toast" id="toast"></div>
+
+<!-- ══ SCRIPTS ══ -->
+<script>
+/* ═══════════════════════════════════════
+   STATE
+═══════════════════════════════════════ */
+const S = {
+  txs: [], goals: [], accs: [], budgets: {}, reminders: [], notifs: [],
+  profile: { name: 'Pengguna', monthlyExp: 0 },
+  activeMonth: new Date().toISOString().slice(0, 7),
+  ui: { txType: 'out', accCol: 'lime', emoji: '🎯' },
+  charts: {}
+};
+
+/* PERSIST */
+function save() { try { localStorage.setItem('dompetku_v4', JSON.stringify(S)); } catch(e) {} }
+function load() {
+  try {
+    const raw = localStorage.getItem('dompetku_v4');
+    if (raw) {
+      const p = JSON.parse(raw);
+      Object.assign(S, p);
+      S.charts = {};
+      S.ui = S.ui || { txType: 'out', accCol: 'lime', emoji: '🎯' };
+    }
+    S.activeMonth = new Date().toISOString().slice(0, 7);
+  } catch(e) {}
+}
+
+/* ═══════════════════════════════════════
+   INIT
+═══════════════════════════════════════ */
+load();
+buildEmoGrid();
+buildBudgetForm();
+renderAll();
+setGreeting();
+buildMonthRow();
+setupSW();
+handleShortcut();
+checkReminders();
+
+/* ═══════════════════════════════════════
+   NAVIGATION
+═══════════════════════════════════════ */
+function openScreen(s) {
+  document.querySelectorAll('.scr').forEach(el => el.classList.remove('on'));
+  document.querySelectorAll('.tab').forEach(el => el.classList.remove('on'));
+  const sc = document.getElementById('sc-' + s);
+  if (sc) sc.classList.add('on');
+  const tb = document.getElementById('tab-' + s);
+  if (tb) tb.classList.add('on');
+  if (s === 'analitik') setTimeout(initCharts, 120);
+  if (s === 'goals') renderGoals();
+  if (s === 'budget') { buildMonthRow(); renderBudget(); }
+  if (s === 'notif') { renderReminders(); renderNotifs(); document.getElementById('ndot').style.display = 'none'; }
+  window.scrollTo(0, 0);
+}
+
+function openModal(id) { document.getElementById(id).classList.add('on'); }
+function closeModal(id) { document.getElementById(id).classList.remove('on'); }
+document.querySelectorAll('.overlay').forEach(el =>
+  el.addEventListener('click', e => { if (e.target === el) el.classList.remove('on'); })
+);
+
+/* ═══════════════════════════════════════
+   GREETING
+═══════════════════════════════════════ */
+function setGreeting() {
+  const n = S.profile.name;
+  document.getElementById('pn-name').textContent = n;
+  document.getElementById('av-ltr').textContent = (n[0] || 'U').toUpperCase();
+}
+
+/* ═══════════════════════════════════════
+   MONTH ROW
+═══════════════════════════════════════ */
+function getMonths() {
+  const now = new Date(), cur = now.toISOString().slice(0, 7);
+  let earliest = cur;
+  if (S.txs.length) earliest = S.txs.map(t => t.date.slice(0, 7)).sort()[0];
+  const r = []; let d = new Date(earliest + '-01'), end = new Date(cur + '-01');
+  while (d <= end) { r.push(d.toISOString().slice(0, 7)); d = new Date(d.getFullYear(), d.getMonth() + 1, 1); }
+  if (!r.length || r.length > 24) {
+    const fb = []; for (let i = 2; i >= 0; i--) { const x = new Date(now.getFullYear(), now.getMonth() - i, 1); fb.push(x.toISOString().slice(0, 7)); } return fb;
+  }
+  return r;
+}
+function buildMonthRow() {
+  const months = getMonths();
+  document.getElementById('month-row').innerHTML = months.map(m => {
+    const d = new Date(m + '-01');
+    const lbl = d.toLocaleString('id-ID', { month: 'short', year: '2-digit' });
+    return `<div class="mpill ${m === S.activeMonth ? 'on' : ''}" id="mp-${m}" onclick="setMonth('${m}')">${lbl}</div>`;
+  }).join('');
+  setTimeout(() => { const a = document.getElementById('mp-' + S.activeMonth); if (a) a.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' }); }, 60);
+}
+function setMonth(m) { S.activeMonth = m; buildMonthRow(); renderBudget(); renderAnalitik(); setTimeout(initCharts, 100); }
+
+/* ═══════════════════════════════════════
+   FORMAT
+═══════════════════════════════════════ */
+function fmt(n) {
+  const a = Math.abs(n);
+  if (a >= 1e9) return 'Rp' + (a / 1e9).toFixed(1) + 'M';
+  if (a >= 1e6) return 'Rp' + (a / 1e6).toFixed(1) + 'jt';
+  if (a >= 1e3) return 'Rp' + (a / 1e3).toFixed(0) + 'rb';
+  return 'Rp' + Math.round(a);
+}
+function fmtF(n) { return 'Rp' + Math.round(n).toLocaleString('id-ID'); }
+function fmtS(n) {
+  const a = Math.abs(n);
+  if (a >= 1e9) return (n / 1e9).toFixed(1) + 'M';
+  if (a >= 1e6) return (n / 1e6).toFixed(1) + 'jt';
+  if (a >= 1e3) return (n / 1e3).toFixed(0) + 'rb';
+  return Math.round(a).toString();
+}
+
+/* ═══════════════════════════════════════
+   CALC
+═══════════════════════════════════════ */
+function calcNW() {
+  const accTotal = S.accs.reduce((s, a) => s + a.balance, 0);
+  if (accTotal !== 0 || S.accs.length) return accTotal;
+  return S.txs.reduce((s, t) => t.type === 'in' ? s + t.amount : s - t.amount, 0);
+}
+function calcMonth(month) {
+  const txs = S.txs.filter(t => t.date.startsWith(month));
+  const inc = txs.filter(t => t.type === 'in').reduce((s, t) => s + t.amount, 0);
+  const exp = txs.filter(t => t.type === 'out').reduce((s, t) => s + t.amount, 0);
+  return { inc, exp, sisa: inc - exp, txs };
+}
+
+/* ═══════════════════════════════════════
+   RENDER ALL
+═══════════════════════════════════════ */
+function renderAll() { renderHome(); renderBudget(); renderGoals(); renderAnalitik(); renderAccs(); }
+
+function renderHome() {
+  const m = S.activeMonth, { inc, exp, sisa } = calcMonth(m), nw = calcNW();
+  document.getElementById('h-nw').textContent = fmtS(nw);
+  const d = document.getElementById('h-delta');
+  if (sisa > 0) { d.textContent = '↑ Sisa ' + fmtF(sisa); d.className = 'hero-change up'; }
+  else if (sisa < 0) { d.textContent = '↓ Minus ' + fmtF(Math.abs(sisa)); d.className = 'hero-change dn'; }
+  else { d.textContent = 'Belum ada data bulan ini'; d.className = 'hero-change nu'; }
+  document.getElementById('h-in').textContent = fmt(inc);
+  document.getElementById('h-out').textContent = fmt(exp);
+  document.getElementById('h-sisa').textContent = fmt(sisa);
+  const mExp = S.profile.monthlyExp || exp || 1;
+  const assets = S.accs.reduce((s, a) => s + a.balance, 0) || Math.max(0, nw);
+  const rw = assets > 0 ? Math.min(99, assets / mExp) : 0;
+  document.getElementById('h-runway').innerHTML = rw.toFixed(1) + '<span> bulan</span>';
+  document.getElementById('h-rbar').style.width = Math.min(100, rw / 24 * 100) + '%';
+  const recent = S.txs.filter(t => t.date.startsWith(m)).slice(-5).reverse();
+  document.getElementById('h-txlist').innerHTML = recent.length
+    ? recent.map((t, i) => txHTML(t) + (i < recent.length - 1 ? '<div class="tx-sep"></div>' : '')).join('')
+    : '<div class="empty"><i class="fas fa-receipt"></i><p>Belum ada transaksi.<br>Tap + untuk mulai mencatat.</p></div>';
+  renderLevel();
+}
+
+function renderLevel() {
+  const levels = [
+    { name: 'Pemula', icon: 'fa-seedling', color: 'var(--lime)', target: 5e6 },
+    { name: 'Berkembang', icon: 'fa-leaf', color: 'var(--mint)', target: 15e6 },
+    { name: 'Bertahan', icon: 'fa-shield-halved', color: 'var(--sky)', target: 39e6 },
+    { name: 'Stabil', icon: 'fa-medal', color: 'var(--amber)', target: 100e6 },
+    { name: 'Makmur', icon: 'fa-crown', color: 'var(--violet)', target: 500e6 },
+    { name: 'Elite', icon: 'fa-gem', color: 'var(--rose)', target: Infinity }
+  ];
+  const nw = Math.max(0, calcNW());
+  const lv = levels.find(l => nw < l.target) || levels[levels.length - 1];
+  const prev = levels[levels.indexOf(lv) - 1];
+  const pct = prev ? Math.min(100, Math.round((nw - prev.target) / (lv.target - prev.target) * 100))
+                   : Math.min(100, Math.round(nw / lv.target * 100));
+  document.getElementById('lv-name').textContent = lv.name;
+  document.getElementById('lv-tgt').textContent = lv.target === Infinity ? 'MAX' : fmt(lv.target);
+  document.getElementById('lv-bar').style.width = pct + '%';
+  document.getElementById('lv-pct').textContent = pct + '% ke level berikutnya';
+  document.getElementById('lv-badge').innerHTML = `<i class="fas ${lv.icon}" style="color:${lv.color};font-size:22px"></i>`;
+}
+
+function renderAccs() {
+  const catIco = { bank: '🏦', ewallet: '💳', cash: '💵', invest: '📈', property: '🏠' };
+  let h = S.accs.map(a => `
+    <div class="acc-tile ${a.color || 'lime'}">
+      <div class="acc-tile-ico"><span class="emoji">${catIco[a.type] || '💰'}</span></div>
+      <div class="acc-tile-type">${a.type.toUpperCase()}</div>
+      <div class="acc-tile-bal">${fmtF(a.balance)}</div>
+      <div class="acc-tile-name">${a.name}</div>
+    </div>`).join('');
+  h += `<div class="acc-tile-add" onclick="openModal('m-acc')"><i class="fas fa-plus"></i><span>Tambah Akun</span></div>`;
+  document.getElementById('acc-reel').innerHTML = h;
+}
+
+function txHTML(t) {
+  const map = { Makan:'🍔', Transport:'🚗', Belanja:'🛒', Kesehatan:'💊', Hiburan:'🎮', Pendidikan:'📚', Rumah:'🏠', Gaji:'💼', Investasi:'📈', Lainnya:'🏷' };
+  const em = map[t.cat] || '💸';
+  const bg = t.type === 'out' ? 'rgba(251,113,133,.12)' : 'rgba(52,211,153,.12)';
+  const acc = S.accs.find(a => a.id == t.accId)?.name || '';
+  return `<div class="tx-row">
+    <div class="tx-ico" style="background:${bg}"><span class="emoji" style="font-size:20px">${em}</span></div>
+    <div class="tx-info">
+      <div class="tx-name">${t.name}</div>
+      <div class="tx-meta">${t.cat}${acc ? ' · ' + acc : ''} · ${t.date}</div>
+    </div>
+    <div class="tx-amt ${t.type}">${t.type === 'out' ? '−' : '+'}${fmtF(t.amount)}</div>
+  </div>`;
+}
+
+function renderBudget() {
+  const m = S.activeMonth, { inc, exp, txs } = calcMonth(m);
+  document.getElementById('b-in').textContent = fmtF(inc);
+  document.getElementById('b-out').textContent = fmtF(exp);
+  const cats = ['Makan','Transport','Belanja','Kesehatan','Hiburan','Pendidikan','Rumah'];
+  const emo = { Makan:'🍔', Transport:'🚗', Belanja:'🛒', Kesehatan:'💊', Hiburan:'🎮', Pendidikan:'📚', Rumah:'🏠' };
+  let h = '';
+  cats.forEach(cat => {
+    const spent = txs.filter(t => t.type === 'out' && t.cat === cat).reduce((s, t) => s + t.amount, 0);
+    const budget = S.budgets[cat] || 0;
+    if (!budget && !spent) return;
+    const pct = budget > 0 ? Math.min(100, spent / budget * 100) : 0;
+    const col = pct > 90 ? 'var(--danger)' : pct > 70 ? 'var(--amber)' : 'var(--lime)';
+    const warn = pct > 90 ? `<div class="bud-warn" style="color:var(--danger)">⚠️ Hampir habis!</div>`
+               : pct > 70 ? `<div class="bud-warn" style="color:var(--amber)">Hati-hati, ${Math.round(pct)}% terpakai</div>` : '';
+    h += `<div class="bud-item">
+      <div class="bud-top">
+        <div class="bud-left"><div class="bud-emo"><span class="emoji">${emo[cat] || '💰'}</span></div><div class="bud-name">${cat}</div></div>
+        <div class="bud-right"><div class="bud-spent" style="color:${col}">${fmtF(spent)}</div><div class="bud-of">dari ${fmtF(budget)}</div></div>
+      </div>
+      <div class="bpbar"><div class="bpfill" style="width:${pct}%;background:${col}"></div></div>
+      ${warn}
+    </div>`;
+  });
+  document.getElementById('bud-list').innerHTML = h || '<div class="empty"><i class="fas fa-sliders"></i><p>Tap "Atur" untuk mengatur anggaran bulanan.</p></div>';
+  document.getElementById('b-txlist').innerHTML = txs.length
+    ? [...txs].reverse().map((t, i, a) => txHTML(t) + (i < a.length - 1 ? '<div class="tx-sep"></div>' : '')).join('')
+    : '<div class="empty"><i class="fas fa-receipt"></i><p>Tidak ada transaksi bulan ini.</p></div>';
+}
+
+function renderGoals() {
+  if (!S.goals.length) {
+    document.getElementById('goal-list').innerHTML = '<div class="empty"><i class="fas fa-flag"></i><p>Belum ada goals.<br>Tap + untuk buat goal pertama!</p></div>';
+    document.getElementById('goal-ai').innerHTML = '<div class="ai-head"><div class="ai-orb"><i class="fas fa-robot" style="color:var(--violet)"></i></div><div><div class="ai-ttl">AI Goals Advisor</div><div class="ai-badge">SMART</div></div></div><div class="ai-body">Tambahkan goal pertamamu untuk mulai!</div>';
+    return;
+  }
+  let h = '';
+  S.goals.forEach((g, i) => {
+    const pct = Math.min(100, Math.round(g.current / g.target * 100));
+    const done = g.current >= g.target;
+    const days = Math.ceil((new Date(g.date) - new Date()) / 864e5);
+    h += `<div class="goal-card ${done ? 'done' : ''}" onclick="topupGoal(${i})">
+      <div class="goal-emo"><span class="emoji" style="font-size:24px">${g.emoji || '🎯'}</span></div>
+      <div class="goal-body">
+        <div class="goal-name">${g.name}</div>
+        <div class="goal-date">${done ? '✅ Tercapai!' : '📅 ' + g.date + (days > 0 && !done ? ' · ' + days + ' hari lagi' : '')}</div>
+        <div class="goal-prog"><div class="goal-fill" style="width:${pct}%;background:${g.color || 'var(--lime)'}"></div></div>
+        <div class="goal-pct">${pct}% tercapai</div>
+      </div>
+      <div class="goal-r">
+        <div class="goal-tgt">${fmt(g.target)}</div>
+        <div class="goal-saved">${fmt(g.current)} terkumpul</div>
+        ${done ? '<span class="g-badge">🏆 TERCAPAI</span>' : ''}
+      </div>
+    </div>`;
+  });
+  document.getElementById('goal-list').innerHTML = h;
+  const total = S.goals.reduce((s, g) => s + g.target, 0);
+  const saved = S.goals.reduce((s, g) => s + g.current, 0);
+  const pct = total > 0 ? Math.round(saved / total * 100) : 0;
+  document.getElementById('goal-ai').innerHTML = `
+    <div class="ai-head"><div class="ai-orb"><i class="fas fa-robot" style="color:var(--violet)"></i></div><div><div class="ai-ttl">AI Goals Advisor</div><div class="ai-badge">SMART</div></div></div>
+    <div class="ai-body">${S.goals.length} goal aktif, target total ${fmtF(total)}. Sudah terkumpul ${fmtF(saved)} (${pct}%). ${pct >= 50 ? 'Keren, hampir sampai! 🚀' : 'Konsisten nabung tiap hari! 💪'}</div>`;
+}
+
+function renderAnalitik() {
+  const m = S.activeMonth, { inc, exp } = calcMonth(m);
+  const rate = inc > 0 ? Math.round((inc - exp) / inc * 100) : 0;
+  let ai = `Bulan ini masuk ${fmtF(inc)}, keluar ${fmtF(exp)}. `;
+  ai += rate >= 20 ? `Saving rate ${rate}% — Mantap! 🌟` : rate >= 0 ? `Saving rate ${rate}% — Bisa lebih baik 💡` : `Pengeluaran melebihi pemasukan! ⚠️`;
+  const top = getTopCat(m);
+  if (top) ai += ` Kategori terbesar: <b>${top.cat}</b> (${fmtF(top.total)}).`;
+  document.getElementById('an-ai').innerHTML = `
+    <div class="ai-head"><div class="ai-orb"><i class="fas fa-brain" style="color:var(--sky)"></i></div><div><div class="ai-ttl">AI Financial Insight</div><div class="ai-badge">SMART ANALYSIS</div></div></div>
+    <div class="ai-body">${ai}</div>
+    <div class="ai-chips">
+      <span class="chip g" onclick="openModal('m-budset')"><i class="fas fa-sliders"></i> Anggaran</span>
+      <span class="chip b" onclick="openModal('m-goal')"><i class="fas fa-bullseye"></i> Goal Baru</span>
+      <span class="chip r" onclick="exportPDF()"><i class="fas fa-file-pdf"></i> PDF</span>
+    </div>`;
+}
+function getTopCat(m) {
+  const map = {};
+  S.txs.filter(t => t.type === 'out' && t.date.startsWith(m)).forEach(t => { map[t.cat] = (map[t.cat] || 0) + t.amount; });
+  const s = Object.entries(map).sort((a, b) => b[1] - a[1]);
+  return s.length ? { cat: s[0][0], total: s[0][1] } : null;
+}
+
+function renderReminders() {
+  const el = document.getElementById('rem-list');
+  if (!S.reminders.length) { el.innerHTML = '<div class="empty"><i class="fas fa-bell-slash"></i><p>Belum ada pengingat.</p></div>'; return; }
+  el.innerHTML = S.reminders.map((r, i) => `
+    <div class="rem-row">
+      <div class="rem-body">
+        <div class="rem-name">${r.name}</div>
+        <div class="rem-detail">Jatuh tempo tgl ${r.day} · ${r.cat}${r.amount ? ' · ' + fmtF(r.amount) : ''}</div>
+      </div>
+      <button class="toggle ${r.active ? 'on' : ''}" onclick="toggleReminder(${i})"></button>
+    </div>`).join('');
+}
+function toggleReminder(i) { S.reminders[i].active = !S.reminders[i].active; save(); renderReminders(); }
+
+function renderNotifs() {
+  const el = document.getElementById('notif-list');
+  if (!S.notifs.length) { el.innerHTML = '<div class="empty"><i class="fas fa-inbox"></i><p>Belum ada notifikasi.</p></div>'; return; }
+  el.innerHTML = S.notifs.slice(0, 20).map(n => `
+    <div class="notif-row">
+      <div class="notif-ico" style="background:rgba(167,139,250,.15)"><i class="fas fa-bell" style="color:var(--violet)"></i></div>
+      <div class="notif-body">
+        <div class="notif-ttl">${n.title}</div>
+        <div class="notif-desc">${n.desc}</div>
+        <div class="notif-time">${new Date(n.time).toLocaleString('id-ID')}</div>
+      </div>
+    </div>`).join('');
+}
+
+/* ═══════════════════════════════════════
+   SAVE FUNCTIONS
+═══════════════════════════════════════ */
+function setTxType(t) {
+  S.ui.txType = t;
+  document.getElementById('tgl-out').className = 'tgl-btn' + (t === 'out' ? ' active out' : '');
+  document.getElementById('tgl-in').className = 'tgl-btn in' + (t === 'in' ? ' active' : '');
+}
+function openTxModal(type) {
+  setTxType(type || 'out');
+  document.getElementById('t-date').value = new Date().toISOString().slice(0, 10);
+  document.getElementById('t-amt').value = '';
+  document.getElementById('t-name').value = '';
+  const sel = document.getElementById('t-acc');
+  sel.innerHTML = S.accs.length
+    ? S.accs.map(a => `<option value="${a.id}">${a.name}</option>`).join('')
+    : '<option value="">— Pilih Akun —</option>';
+  openModal('m-tx');
+}
+function saveTx() {
+  const amt = parseFloat(document.getElementById('t-amt').value);
+  const name = document.getElementById('t-name').value.trim();
+  const cat = document.getElementById('t-cat').value;
+  const date = document.getElementById('t-date').value;
+  const accId = document.getElementById('t-acc').value;
+  if (!amt || !name || !date) { toast('⚠️ Lengkapi semua field!'); return; }
+  const tx = { id: Date.now(), type: S.ui.txType, amount: amt, name, cat, date, accId };
+  S.txs.push(tx);
+  const acc = S.accs.find(a => a.id == accId);
+  if (acc) acc.balance += S.ui.txType === 'in' ? amt : -amt;
+  save(); renderAll(); buildMonthRow();
+  closeModal('m-tx');
+  toast(S.ui.txType === 'out' ? '💸 Pengeluaran dicatat!' : '💰 Pemasukan dicatat!');
+  checkBudgetAlert(cat, amt);
+}
+function checkBudgetAlert(cat, amt) {
+  const spent = S.txs.filter(t => t.type === 'out' && t.cat === cat && t.date.startsWith(S.activeMonth)).reduce((s, t) => s + t.amount, 0);
+  const budget = S.budgets[cat] || 0;
+  if (budget > 0 && spent / budget > 0.9) pushNotif(`⚠️ Anggaran ${cat} hampir habis!`, `Sudah ${Math.round(spent / budget * 100)}% terpakai.`);
+}
+
+function saveGoal() {
+  const name = document.getElementById('g-name').value.trim();
+  const target = parseFloat(document.getElementById('g-target').value);
+  const cur = parseFloat(document.getElementById('g-cur').value) || 0;
+  const date = document.getElementById('g-date').value;
+  const color = document.getElementById('g-color').value;
+  if (!name || !target || !date) { toast('⚠️ Lengkapi semua field!'); return; }
+  S.goals.push({ id: Date.now(), name, target, current: cur, date, color, emoji: S.ui.emoji });
+  save(); renderGoals(); closeModal('m-goal'); toast('🎯 Goal berhasil dibuat!');
+}
+function topupGoal(i) {
+  const g = S.goals[i];
+  const amt = prompt(`Top up "${g.name}"\n${fmtF(g.current)} / ${fmtF(g.target)}\n\nJumlah (Rp):`);
+  if (!amt) return;
+  const val = parseFloat(amt);
+  if (!val || val <= 0) { toast('Jumlah tidak valid!'); return; }
+  g.current = Math.min(g.target, g.current + val);
+  save(); renderGoals();
+  if (g.current >= g.target) { toast('🎉 Goal tercapai!'); pushNotif('🏆 Goal Tercapai!', `"${g.name}" berhasil dicapai!`); }
+  else toast(`+${fmtF(val)} berhasil!`);
+}
+
+function saveAcc() {
+  const name = document.getElementById('a-name').value.trim();
+  const bal = parseFloat(document.getElementById('a-bal').value) || 0;
+  const type = document.getElementById('a-type').value;
+  if (!name) { toast('Masukkan nama akun!'); return; }
+  S.accs.push({ id: Date.now(), name, balance: bal, type, color: S.ui.accCol });
+  save(); renderAll(); closeModal('m-acc'); toast('💳 Akun ditambahkan!');
+}
+function setAccCol(el) {
+  document.querySelectorAll('.cdot').forEach(x => x.classList.remove('sel'));
+  el.classList.add('sel'); S.ui.accCol = el.dataset.col;
+}
+
+function buildBudgetForm() {
+  const cats = ['Makan', 'Transport', 'Belanja', 'Kesehatan', 'Hiburan', 'Pendidikan', 'Rumah'];
+  document.getElementById('bud-form').innerHTML = cats.map(c =>
+    `<div class="fg"><label class="fl">${c}</label><input class="fi" type="number" id="bf-${c}" value="${S.budgets[c] || ''}" placeholder="0" inputmode="decimal"></div>`
+  ).join('');
+}
+function saveBudgets() {
+  ['Makan', 'Transport', 'Belanja', 'Kesehatan', 'Hiburan', 'Pendidikan', 'Rumah'].forEach(c => {
+    const v = parseFloat(document.getElementById('bf-' + c)?.value) || 0;
+    S.budgets[c] = v;
+  });
+  save(); renderBudget(); closeModal('m-budset'); toast('✅ Anggaran disimpan!');
+}
+
+function saveReminder() {
+  const name = document.getElementById('r-name').value.trim();
+  const amt = parseFloat(document.getElementById('r-amt').value) || 0;
+  const day = parseInt(document.getElementById('r-day').value) || 1;
+  const cat = document.getElementById('r-cat').value;
+  if (!name) { toast('Masukkan nama!'); return; }
+  S.reminders.push({ id: Date.now(), name, amount: amt, day, cat, active: true });
+  save(); renderReminders(); closeModal('m-reminder'); toast('🔔 Pengingat ditambahkan!');
+  document.getElementById('r-name').value = '';
+  document.getElementById('r-amt').value = '';
+  document.getElementById('r-day').value = '';
+}
+
+function saveProfil() {
+  S.profile.name = document.getElementById('p-name').value.trim() || 'Pengguna';
+  S.profile.monthlyExp = parseFloat(document.getElementById('p-exp').value) || 0;
+  save(); setGreeting(); renderHome(); closeModal('m-profil'); toast('👤 Profil diperbarui!');
+}
+function openProfileEdit() {
+  document.getElementById('p-name').value = S.profile.name;
+  document.getElementById('p-exp').value = S.profile.monthlyExp || '';
+  openModal('m-profil');
+}
+function confirmReset() {
+  if (confirm('Reset semua data? Tidak bisa dibatalkan.')) { localStorage.clear(); location.reload(); }
+}
+
+/* ═══════════════════════════════════════
+   EMOJI GRID
+═══════════════════════════════════════ */
+function buildEmoGrid() {
+  const list = [
+    {e:'🏠',l:'Rumah'},{e:'🚗',l:'Mobil'},{e:'✈️',l:'Pesawat'},{e:'📱',l:'HP'},
+    {e:'💎',l:'Berlian'},{e:'🎓',l:'Kuliah'},{e:'💰',l:'Uang'},{e:'🛍️',l:'Belanja'},
+    {e:'💻',l:'Laptop'},{e:'🌴',l:'Liburan'},{e:'🎯',l:'Target'},{e:'🏆',l:'Juara'},
+    {e:'⭐',l:'Bintang'},{e:'⚽',l:'Bola'},{e:'🎂',l:'Ultah'},{e:'📸',l:'Kamera'},
+    {e:'🎵',l:'Musik'},{e:'🏍️',l:'Motor'},{e:'👶',l:'Anak'},{e:'❤️',l:'Cinta'},
+    {e:'💪',l:'Gym'},{e:'📚',l:'Buku'},{e:'💼',l:'Kerja'},{e:'🐷',l:'Tabungan'},
+  ];
+  if (!S.ui.emoji) S.ui.emoji = '🎯';
+  document.getElementById('emo-grid').innerHTML = list.map(x =>
+    `<div class="emo ${x.e === S.ui.emoji ? 'sel' : ''}" onclick="pickEmoji('${x.e}')" title="${x.l}">
+      <span class="emoji" style="font-size:23px;line-height:1;pointer-events:none">${x.e}</span>
+      <span style="font-size:7px;color:var(--snow3);font-weight:700;pointer-events:none">${x.l}</span>
+    </div>`
+  ).join('');
+}
+function pickEmoji(e) {
+  S.ui.emoji = e;
+  document.querySelectorAll('.emo').forEach(el => el.classList.remove('sel'));
+  let el = event.target;
+  while (el && !el.classList.contains('emo')) el = el.parentElement;
+  if (el) el.classList.add('sel');
+}
+
+/* ═══════════════════════════════════════
+   NOTIFICATIONS
+═══════════════════════════════════════ */
+function pushNotif(title, desc) {
+  S.notifs.unshift({ id: Date.now(), title, desc, time: Date.now() });
+  if (S.notifs.length > 50) S.notifs = S.notifs.slice(0, 50);
+  document.getElementById('ndot').style.display = 'block';
+  save();
+}
+function checkReminders() {
+  const today = new Date().getDate();
+  S.reminders.filter(r => r.active && r.day === today).forEach(r =>
+    pushNotif(`🔔 ${r.name}`, `Jatuh tempo hari ini${r.amount ? ' — ' + fmtF(r.amount) : '.'}`)
+  );
+  document.getElementById('ndot').style.display = S.notifs.length ? 'block' : 'none';
+}
+
+/* ═══════════════════════════════════════
+   CHARTS
+═══════════════════════════════════════ */
+function initCharts() {
+  const now = new Date(), m6 = [];
+  for (let i = 5; i >= 0; i--) { const d = new Date(now.getFullYear(), now.getMonth() - i, 1); m6.push(d.toISOString().slice(0, 7)); }
+  const labels = m6.map(m => new Date(m + '-01').toLocaleString('id-ID', { month: 'short' }));
+  const BASE = {
+    responsive: true, maintainAspectRatio: false,
+    plugins: { legend: { display: false } },
+    scales: {
+      x: { grid: { color: 'rgba(255,255,255,.04)' }, ticks: { color: '#555', font: { size: 10, family: 'Sora' } } },
+      y: { grid: { color: 'rgba(255,255,255,.04)' }, ticks: { color: '#555', font: { size: 10, family: 'Sora' }, callback: v => fmt(v) } }
+    }
+  };
+
+  if (S.charts.nw) S.charts.nw.destroy();
+  const nwD = m6.map(m => {
+    const txs = S.txs.filter(t => t.date <= m + '-31');
+    const net = txs.reduce((s, t) => t.type === 'in' ? s + t.amount : s - t.amount, 0);
+    const accB = S.accs.reduce((s, a) => s + a.balance, 0);
+    return accB || net;
+  });
+  S.charts.nw = new Chart(document.getElementById('c-nw'), {
+    type: 'line',
+    data: { labels, datasets: [{ data: nwD, borderColor: '#AAFF4D', backgroundColor: 'rgba(170,255,77,.06)', borderWidth: 2.5, fill: true, tension: .42, pointBackgroundColor: '#AAFF4D', pointRadius: 4, pointHoverRadius: 6 }] },
+    options: BASE
+  });
+
+  const month = S.activeMonth;
+  const catMap = {};
+  S.txs.filter(t => t.type === 'out' && t.date.startsWith(month)).forEach(t => { catMap[t.cat] = (catMap[t.cat] || 0) + t.amount; });
+  const ck = Object.keys(catMap);
+  const pallete = ['#AAFF4D','#34D399','#38BDF8','#A78BFA','#FB7185','#FBB040','#FF453A'];
+  if (S.charts.exp) S.charts.exp.destroy();
+  S.charts.exp = new Chart(document.getElementById('c-exp'), {
+    type: 'doughnut',
+    data: {
+      labels: ck.length ? ck : ['Tidak ada'],
+      datasets: [{ data: ck.length ? ck.map(k => catMap[k]) : [1], backgroundColor: ck.length ? pallete.slice(0, ck.length) : ['#222'], borderWidth: 0, hoverOffset: 10 }]
+    },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: true, position: 'bottom', labels: { color: '#666', font: { size: 10, family: 'Sora' }, padding: 12 } } } }
+  });
+  document.getElementById('c-exp-sub').textContent = new Date(month + '-01').toLocaleString('id-ID', { month: 'long', year: 'numeric' });
+
+  const incD = m6.map(m => S.txs.filter(t => t.type === 'in' && t.date.startsWith(m)).reduce((s, t) => s + t.amount, 0));
+  const expD = m6.map(m => S.txs.filter(t => t.type === 'out' && t.date.startsWith(m)).reduce((s, t) => s + t.amount, 0));
+  if (S.charts.ie) S.charts.ie.destroy();
+  S.charts.ie = new Chart(document.getElementById('c-ie'), {
+    type: 'bar',
+    data: { labels, datasets: [{ label: 'Masuk', data: incD, backgroundColor: 'rgba(52,211,153,.55)', borderRadius: 6 }, { label: 'Keluar', data: expD, backgroundColor: 'rgba(251,113,133,.55)', borderRadius: 6 }] },
+    options: { ...BASE, plugins: { legend: { display: true, labels: { color: '#666', font: { size: 10, family: 'Sora' } } } } }
+  });
+
+  const dim = new Date(parseInt(month.split('-')[0]), parseInt(month.split('-')[1]), 0).getDate();
+  const dl = Array.from({ length: dim }, (_, i) => String(i + 1));
+  const dd = dl.map(d => {
+    const ds = month + '-' + String(d).padStart(2, '0');
+    return S.txs.filter(t => t.type === 'out' && t.date === ds).reduce((s, t) => s + t.amount, 0);
+  });
+  if (S.charts.daily) S.charts.daily.destroy();
+  S.charts.daily = new Chart(document.getElementById('c-daily'), {
+    type: 'bar',
+    data: { labels: dl, datasets: [{ data: dd, backgroundColor: dd.map(v => v > 0 ? 'rgba(170,255,77,.6)' : 'rgba(170,255,77,.07)'), borderRadius: 4 }] },
+    options: BASE
+  });
+  document.getElementById('c-daily-sub').textContent = new Date(month + '-01').toLocaleString('id-ID', { month: 'long', year: 'numeric' });
+}
+
+/* ═══════════════════════════════════════
+   EXPORT
+═══════════════════════════════════════ */
+function exportPDF() {
+  const m = S.activeMonth, { inc, exp, txs } = calcMonth(m), nw = calcNW();
+  const ml = new Date(m + '-01').toLocaleString('id-ID', { month: 'long', year: 'numeric' });
+  const rows = txs.map(t => `<tr><td>${t.date}</td><td>${t.name}</td><td>${t.cat}</td><td style="color:${t.type==='out'?'#e53e3e':'#38a169'}">${t.type==='out'?'−':'+'}${fmtF(t.amount)}</td></tr>`).join('');
+  const gr = S.goals.map(g => `<tr><td>${g.name}</td><td>${fmtF(g.target)}</td><td>${fmtF(g.current)}</td><td>${Math.round(g.current/g.target*100)}%</td><td>${g.date}</td></tr>`).join('');
+  const html = `<!DOCTYPE html><html><head><meta charset="UTF-8"><title>Laporan Dompetku — ${ml}</title><style>body{font-family:system-ui,sans-serif;max-width:800px;margin:0 auto;padding:20px;color:#333}.hdr{background:#08080A;color:#AAFF4D;padding:22px;border-radius:12px;margin-bottom:18px}.hdr h1{margin:0;font-size:22px}.hdr p{margin:3px 0 0;opacity:.5;font-size:12px}.grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:18px}.box{background:#f8f8f8;border-radius:8px;padding:14px}.lbl{font-size:10px;color:#888;text-transform:uppercase;letter-spacing:.8px}.val{font-size:20px;font-weight:900;margin-top:4px}table{width:100%;border-collapse:collapse;font-size:13px}th{text-align:left;padding:9px;background:#f8f8f8;font-size:10px;text-transform:uppercase;color:#666}td{padding:8px 9px;border-bottom:1px solid #eee}h2{font-size:15px;margin:22px 0 10px;border-bottom:2px solid #AAFF4D;padding-bottom:5px}</style></head><body><div class="hdr"><h1>Laporan Dompetku</h1><p>${ml} · ${new Date().toLocaleString('id-ID')}</p></div><div class="grid"><div class="box"><div class="lbl">Kekayaan Bersih</div><div class="val" style="color:#38a169">${fmtF(nw)}</div></div><div class="box"><div class="lbl">Pemasukan</div><div class="val" style="color:#38a169">${fmtF(inc)}</div></div><div class="box"><div class="lbl">Pengeluaran</div><div class="val" style="color:#e53e3e">${fmtF(exp)}</div></div></div><h2>Transaksi ${ml}</h2><table><thead><tr><th>Tanggal</th><th>Keterangan</th><th>Kategori</th><th>Jumlah</th></tr></thead><tbody>${rows||'<tr><td colspan=4 style="text-align:center;color:#999;padding:18px">Tidak ada transaksi</td></tr>'}</tbody></table><h2>Goals</h2><table><thead><tr><th>Goal</th><th>Target</th><th>Terkumpul</th><th>Progress</th><th>Deadline</th></tr></thead><tbody>${gr||'<tr><td colspan=5 style="text-align:center;color:#999;padding:18px">Tidak ada goals</td></tr>'}</tbody></table><script>window.print();<\/script></body></html>`;
+  const w = window.open('', '_blank'); w.document.write(html); w.document.close();
+  toast('📄 Membuka laporan PDF...');
+}
+function exportJSON() {
+  const blob = new Blob([JSON.stringify(S, null, 2)], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url; a.download = 'dompetku-backup.json'; a.click();
+  toast('📤 Backup berhasil!');
+}
+
+/* ═══════════════════════════════════════
+   SERVICE WORKER + PWA
+═══════════════════════════════════════ */
+let deferredPrompt = null;
+function setupSW() {
+  if (!('serviceWorker' in navigator)) return;
+  navigator.serviceWorker.register('./sw.js', { scope: './' })
+    .then(r => console.log('[SW]', r.scope)).catch(e => console.warn('[SW]', e));
+  window.addEventListener('beforeinstallprompt', e => {
+    e.preventDefault(); deferredPrompt = e; showBanner();
+  });
+  window.addEventListener('appinstalled', () => { hideBanner(); toast('🎉 Dompetku berhasil diinstall!'); });
+}
+function showBanner() {
+  if (document.getElementById('ibanner')) return;
+  const b = document.createElement('div'); b.id = 'ibanner';
+  b.innerHTML = `<span>📲 Install Dompetku sebagai App</span><div style="display:flex;gap:8px"><button onclick="doInstall()" style="background:#000;color:var(--lime);border:none;padding:7px 14px;border-radius:8px;font-weight:800;cursor:pointer;font-family:Sora,sans-serif;font-size:13px">INSTALL</button><button onclick="hideBanner()" style="background:rgba(0,0,0,.2);border:none;width:30px;height:30px;border-radius:8px;cursor:pointer;color:#000;font-size:16px">✕</button></div>`;
+  document.body.prepend(b);
+}
+function hideBanner() { const b = document.getElementById('ibanner'); if (b) b.remove(); }
+async function doInstall() {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  await deferredPrompt.userChoice;
+  deferredPrompt = null; hideBanner();
+}
+
+function handleShortcut() {
+  const p = new URLSearchParams(window.location.search);
+  if (p.get('action') === 'out') setTimeout(() => openTxModal('out'), 600);
+  if (p.get('action') === 'in')  setTimeout(() => openTxModal('in'), 600);
+}
+
+/* TOAST */
+function toast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('on');
+  setTimeout(() => t.classList.remove('on'), 2600);
+}
+</script>
+</body>
+</html>
